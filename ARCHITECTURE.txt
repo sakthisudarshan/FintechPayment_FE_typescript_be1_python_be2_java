@@ -1,0 +1,2 @@
+Real-World Domain Architecture (Fintech Merchant Payment Gateway & Fraud Prevention System):
+  backend1_python + backend2_java -> frontend_typescript

@@ -1,0 +1,9 @@
+{
+  "tool": "eslint-plugin-security",
+  "language": "typescript",
+  "version": "V20",
+  "project_type": "TypeScript Frontend",
+  "run": {
+    "command": "bash run_eslint_plugin_security.sh"
+  }
+}

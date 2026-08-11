@@ -1,0 +1,9 @@
+{
+  "tool": "stryker-mutator",
+  "language": "typescript",
+  "version": "V20",
+  "project_type": "TypeScript Frontend",
+  "run": {
+    "command": "bash run_stryker_mutator.sh"
+  }
+}

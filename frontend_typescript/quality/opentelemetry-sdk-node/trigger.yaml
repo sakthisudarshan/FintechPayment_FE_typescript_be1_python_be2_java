@@ -1,0 +1,9 @@
+{
+  "tool": "opentelemetry-sdk-node",
+  "language": "typescript",
+  "version": "V20",
+  "project_type": "TypeScript Frontend",
+  "run": {
+    "command": "bash run_opentelemetry_sdk_node.sh"
+  }
+}

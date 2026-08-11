@@ -1,0 +1,19 @@
+Default Baseline Branch: FE_typescript20_BE1_python312_BE2_java21
+Total Version Branches: 675
+
+Sample Version Branches:
+ - FE_typescriptV12_BE1_python26_BE2_java8
+ - FE_typescriptV12_BE1_python26_BE2_java11
+ - FE_typescriptV12_BE1_python26_BE2_java17
+ - FE_typescriptV12_BE1_python26_BE2_java21
+ - FE_typescriptV12_BE1_python26_BE2_java25
+ - FE_typescriptV12_BE1_python27_BE2_java8
+ - FE_typescriptV12_BE1_python27_BE2_java11
+ - FE_typescriptV12_BE1_python27_BE2_java17
+ - FE_typescriptV12_BE1_python27_BE2_java21
+ - FE_typescriptV12_BE1_python27_BE2_java25
+ - FE_typescriptV12_BE1_python34_BE2_java8
+ - FE_typescriptV12_BE1_python34_BE2_java11
+ - FE_typescriptV12_BE1_python34_BE2_java17
+ - FE_typescriptV12_BE1_python34_BE2_java21
+ - FE_typescriptV12_BE1_python34_BE2_java25

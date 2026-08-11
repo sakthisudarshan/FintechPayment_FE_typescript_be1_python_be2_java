@@ -1,0 +1,9 @@
+{
+  "tool": "knip",
+  "language": "typescript",
+  "version": "V20",
+  "project_type": "TypeScript Frontend",
+  "run": {
+    "command": "bash run_knip.sh"
+  }
+}

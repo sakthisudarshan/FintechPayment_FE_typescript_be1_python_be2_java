@@ -1,0 +1,9 @@
+{
+  "tool": "oss-review-toolkit",
+  "language": "typescript",
+  "version": "V20",
+  "project_type": "TypeScript Frontend",
+  "run": {
+    "command": "bash run_oss_review_toolkit.sh"
+  }
+}

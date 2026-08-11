@@ -1,0 +1,9 @@
+{
+  "tool": "npm-check-updates",
+  "language": "typescript",
+  "version": "V20",
+  "project_type": "TypeScript Frontend",
+  "run": {
+    "command": "bash run_npm_check_updates.sh"
+  }
+}

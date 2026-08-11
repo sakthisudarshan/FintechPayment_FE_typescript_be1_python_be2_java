@@ -1,0 +1,9 @@
+{
+  "tool": "fast-check",
+  "language": "typescript",
+  "version": "V20",
+  "project_type": "TypeScript Frontend",
+  "run": {
+    "command": "bash run_fast_check.sh"
+  }
+}

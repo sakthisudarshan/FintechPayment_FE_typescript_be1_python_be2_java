@@ -1,0 +1,9 @@
+{
+  "tool": "dependency-cruiser",
+  "language": "typescript",
+  "version": "V20",
+  "project_type": "TypeScript Frontend",
+  "run": {
+    "command": "bash run_dependency_cruiser.sh"
+  }
+}

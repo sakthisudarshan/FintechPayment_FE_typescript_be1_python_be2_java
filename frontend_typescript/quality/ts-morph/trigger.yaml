@@ -1,0 +1,9 @@
+{
+  "tool": "ts-morph",
+  "language": "typescript",
+  "version": "V20",
+  "project_type": "TypeScript Frontend",
+  "run": {
+    "command": "bash run_ts_morph.sh"
+  }
+}
