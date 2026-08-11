@@ -1,0 +1,14 @@
+{
+  "branch": "FE_typescript21_BE1_python36_BE2_java21",
+  "frontend_runtime": "21",
+  "typescript_compiler": "5.8.3",
+  "python_version": "3.6",
+  "java_version": "21",
+  "frontend_status": "NOT RUNTIME VERIFIED",
+  "python_status": "NOT RUNTIME VERIFIED",
+  "java_status": "VERIFIED",
+  "integration_status": "NOT RUNTIME VERIFIED",
+  "docker_status": "NOT RUNTIME VERIFIED",
+  "overall_status": "PARTIALLY VERIFIED",
+  "notes": "Runtime status reflects only Node 24, CPython 3.11 and JDK 21 available during generation."
+}
