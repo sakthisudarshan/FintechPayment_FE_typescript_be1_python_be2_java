@@ -1,8 +1,11 @@
 # Fintech Merchant Payment Gateway & Fraud Prevention System
 
-**Repository / Branch Name**: `FintechPayment_FE_TypeScript_V20_BE1_Python_3.12_BE2_Java_21`
-**Target Account**: `https://github.com/sakthisudarshan`
+## Version Matrix
 
-- Frontend: `frontend_typescript` (TypeScript_V20)
-- Backend 1: `backend1_python` (Python_3.12)
-- Backend 2: `backend2_java` (Java_21)
+- Frontend: TypeScript application; Node/runtime target: 21; compiler: 5.8.3
+- Backend 1: Python 3.13
+- Backend 2: Java 11
+- Branch: `FE_typescript21_BE1_python313_BE2_java11`
+- Overall verification: **NOT RUNTIME VERIFIED**
+
+The connected workflow remains browser -> payment orchestration -> fraud-risk evaluation. See VERSION_MATRIX files for evidence and limitations.
