@@ -1,4 +1,9 @@
 package com.example.fintechpayment.resource;
-import jakarta.ws.rs.*;
-@Path("/api/backend2")
-public class DomainResource { @GET public String get() { return "Java 21 FintechPayment backend2"; } }
+import com.sun.net.httpserver.*;import java.io.*;import java.net.*;import java.nio.charset.StandardCharsets;import java.util.regex.*;
+public final class DomainResource {
+ private static String read(InputStream in)throws IOException{ByteArrayOutputStream out=new ByteArrayOutputStream();byte[]b=new byte[1024];int n;while((n=in.read(b))>=0)out.write(b,0,n);return new String(out.toByteArray(),StandardCharsets.UTF_8);}
+ private static double number(String json,String field){Matcher m=Pattern.compile("\\\""+field+"\\\"\\s*:\\s*([0-9.]+)").matcher(json);return m.find()?Double.parseDouble(m.group(1)):0;}
+ public static String evaluate(String json){double amount=number(json,"amount"),velocity=number(json,"velocity");int score=(amount>=5000?55:amount>=1000?25:5)+(velocity>=5?35:velocity>=3?15:0);String decision=score>=60?"DECLINE":score>=35?"REVIEW":"APPROVE";return "{\"risk_score\":"+score+",\"decision\":\""+decision+"\",\"ruleset\":\"merchant-risk-v1\"}";}
+ private static void reply(HttpExchange e,int status,String body)throws IOException{byte[]b=body.getBytes(StandardCharsets.UTF_8);e.getResponseHeaders().add("Content-Type","application/json");e.sendResponseHeaders(status,b.length);e.getResponseBody().write(b);e.close();}
+ public static void main(String[]a)throws Exception{HttpServer s=HttpServer.create(new InetSocketAddress(5002),0);s.createContext("/health",new HttpHandler(){public void handle(HttpExchange e)throws IOException{reply(e,200,"{\"status\":\"ok\",\"service\":\"backend2\"}");}});s.createContext("/api/fraud/evaluate",new HttpHandler(){public void handle(HttpExchange e)throws IOException{if(!"POST".equals(e.getRequestMethod())){reply(e,405,"{\"error\":\"method not allowed\"}");return;}reply(e,200,evaluate(read(e.getRequestBody())));}});s.start();}
+}

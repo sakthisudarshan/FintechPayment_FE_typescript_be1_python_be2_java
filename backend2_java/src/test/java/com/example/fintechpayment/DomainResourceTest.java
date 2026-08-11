@@ -1,3 +1,1 @@
-package com.example.fintechpayment;
-import org.junit.jupiter.api.Test;
-public class DomainResourceTest { @Test public void test() {} }
+package com.example.fintechpayment;import com.example.fintechpayment.resource.DomainResource;public final class DomainResourceTest{public static void main(String[]a){String r=DomainResource.evaluate("{\"amount\":125.5,\"velocity\":1}");if(!r.contains("APPROVE"))throw new AssertionError(r);}}

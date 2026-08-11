@@ -1,5 +1,1 @@
-{
-  "name": "fintechpayment-frontend-ts",
-  "version": "1.0.0",
-  "type": "module"
-}
+{"name":"fintech-payment-frontend","version":"1.0.0","private":true,"scripts":{"build":"tsc -p tsconfig.json","start":"node dist/index.js","test":"node tests/index.test.js"},"devDependencies":{"typescript":"5.9.3"},"engines":{"node":">=24 <25"}}

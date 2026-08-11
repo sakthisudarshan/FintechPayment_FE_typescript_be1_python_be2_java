@@ -1,3 +1,1 @@
-{
-  "compilerOptions": { "target": "ES2022" }
-}
+{"compilerOptions":{"target":"ES2018","module":"commonjs","strict":false,"outDir":"dist","lib":["ES2018","DOM"]},"include":["src/**/*.ts"]}
