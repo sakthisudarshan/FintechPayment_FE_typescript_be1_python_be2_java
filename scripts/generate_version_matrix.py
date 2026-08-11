@@ -47,6 +47,7 @@ def create_branches():
     for r in rows():
       name=r['branch']
       if name==GOLDEN: continue
+      if name in existing: continue
       with tempfile.NamedTemporaryFile(delete=False) as idx: index=idx.name
       os.unlink(index);env=os.environ.copy();env['GIT_INDEX_FILE']=index
       try:
@@ -54,7 +55,7 @@ def create_branches():
        for path,content in files_for(r).items():
         blob=git('hash-object','-w','--stdin',input=content);git('update-index','--add','--cacheinfo','100644,%s,%s'%(blob,path),env=env)
        tree=git('write-tree',env=env);commit=git('commit-tree',tree,'-p',base,'-m','feat: add runtime matrix variant %s'%name)
-       if name not in existing: git('branch',name,commit)
+       git('branch',name,commit)
       finally:
        if os.path.exists(index): os.unlink(index)
     if GOLDEN not in existing: git('branch',GOLDEN,'origin/'+GOLDEN)
