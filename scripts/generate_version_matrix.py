@@ -40,7 +40,9 @@ def files_for(r):
     readme='# Fintech Merchant Payment Gateway & Fraud Prevention System\n\n## Version Matrix\n\n- Frontend: TypeScript application; Node/runtime target: %s; compiler: %s\n- Backend 1: Python %s\n- Backend 2: Java %s\n- Branch: `%s`\n- Overall verification: **%s**\n\nThe connected workflow remains browser -> payment orchestration -> fraud-risk evaluation. See VERSION_MATRIX files for evidence and limitations.\n'%(ts,r['typescript_compiler'],py,java,name,r['overall_status'])
     compose='services:\n  backend2_java:\n    build: {context: ./backend2_java, args: {JAVA_VERSION: "%s"}}\n    ports: ["5002:5002"]\n  backend1_python:\n    build: {context: ./backend1_python, args: {PYTHON_VERSION: "%s"}}\n    environment: ["BACKEND2_URL=http://backend2_java:5002"]\n    ports: ["5001:5001"]\n    depends_on: [backend2_java]\n  frontend_typescript:\n    build: {context: ./frontend_typescript, args: {NODE_VERSION: "%s"}}\n    environment: ["BACKEND1_URL=http://backend1_python:5001"]\n    ports: ["3000:3000"]\n    depends_on: [backend1_python]\n'%(java,py,ts)
     pyproject='[project]\nname="fintechpayment-backend1"\nversion="1.0.0"\nrequires-python=">=%s,<%s"\n'%(py, ('3.0' if py.startswith('2.') else py.rsplit('.',1)[0]+'.'+str(int(py.rsplit('.',1)[1])+1)))
-    return {'README.md':readme,'ARCHITECTURE.txt':'Fintech payment flow: frontend_typescript (Node %s) -> backend1_python (%s) -> backend2_java (%s).\n'%(ts,py,java),'frontend_typescript/package.json':json.dumps(pkg,indent=2)+'\n','frontend_typescript/Dockerfile':'ARG NODE_VERSION=%s\nFROM node:${NODE_VERSION}-alpine\nWORKDIR /app\nCOPY package*.json ./\nRUN npm install --ignore-scripts\nCOPY . .\nRUN npm run build\nEXPOSE 3000\nCMD ["npm","start"]\n'%ts,'backend1_python/Dockerfile':'ARG PYTHON_VERSION=%s\nFROM python:${PYTHON_VERSION}-slim\nWORKDIR /app\nCOPY . .\nEXPOSE 5001\nCMD ["python","celery_app.py"]\n'%py,'backend1_python/pyproject.toml':pyproject,'backend2_java/pom.xml':'<project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion><groupId>com.example.fintechpayment</groupId><artifactId>fraud-risk-service</artifactId><version>1.0.0</version><properties><maven.compiler.release>%s</maven.compiler.release></properties></project>\n'%java,'backend2_java/Dockerfile':'ARG JAVA_VERSION=%s\nFROM eclipse-temurin:${JAVA_VERSION}-jdk AS build\nWORKDIR /src\nCOPY src ./src\nRUN javac --release ${JAVA_VERSION} -d out src/main/java/com/example/fintechpayment/resource/DomainResource.java\nFROM eclipse-temurin:${JAVA_VERSION}-jre\nWORKDIR /app\nCOPY --from=build /src/out ./out\nEXPOSE 5002\nCMD ["java","-cp","out","com.example.fintechpayment.resource.DomainResource"]\n'%java,'docker-compose.yml':compose,'BRANCH_METADATA.json':json.dumps(r,indent=2)+'\n'}
+    java_props=('<maven.compiler.source>8</maven.compiler.source><maven.compiler.target>8</maven.compiler.target>' if java==8 else '<maven.compiler.release>%s</maven.compiler.release>'%java)
+    javac=('javac -source 8 -target 8' if java==8 else 'javac --release ${JAVA_VERSION}')
+    return {'README.md':readme,'ARCHITECTURE.txt':'Fintech payment flow: frontend_typescript (Node %s) -> backend1_python (%s) -> backend2_java (%s).\n'%(ts,py,java),'frontend_typescript/package.json':json.dumps(pkg,indent=2)+'\n','frontend_typescript/Dockerfile':'ARG NODE_VERSION=%s\nFROM node:${NODE_VERSION}-alpine\nWORKDIR /app\nCOPY package*.json ./\nRUN npm install --ignore-scripts\nCOPY . .\nRUN npm run build\nEXPOSE 3000\nCMD ["npm","start"]\n'%ts,'backend1_python/Dockerfile':'ARG PYTHON_VERSION=%s\nFROM python:${PYTHON_VERSION}-slim\nWORKDIR /app\nCOPY . .\nEXPOSE 5001\nCMD ["python","celery_app.py"]\n'%py,'backend1_python/pyproject.toml':pyproject,'backend2_java/pom.xml':'<project xmlns="http://maven.apache.org/POM/4.0.0"><modelVersion>4.0.0</modelVersion><groupId>com.example.fintechpayment</groupId><artifactId>fraud-risk-service</artifactId><version>1.0.0</version><properties>%s</properties></project>\n'%java_props,'backend2_java/Dockerfile':'ARG JAVA_VERSION=%s\nFROM eclipse-temurin:${JAVA_VERSION}-jdk AS build\nWORKDIR /src\nCOPY src ./src\nRUN %s -d out src/main/java/com/example/fintechpayment/resource/DomainResource.java\nFROM eclipse-temurin:${JAVA_VERSION}-jre\nWORKDIR /app\nCOPY --from=build /src/out ./out\nEXPOSE 5002\nCMD ["java","-cp","out","com.example.fintechpayment.resource.DomainResource"]\n'%(java,javac),'docker-compose.yml':compose,'BRANCH_METADATA.json':json.dumps(r,indent=2)+'\n'}
 def git(*args,env=None,input=None): return subprocess.check_output(['git']+list(args),cwd=ROOT,env=env,input=input,text=True).strip()
 def create_branches():
     base=git('rev-parse','HEAD'); existing=set(git('for-each-ref','--format=%(refname:short)','refs/heads').splitlines())
@@ -62,7 +64,23 @@ def create_branches():
     names=set(git('for-each-ref','--format=%(refname:short)','refs/heads/FE_typescript*').splitlines()); expected={r['branch'] for r in rows()}
     assert names==expected, 'missing=%s extra=%s'%(sorted(expected-names),sorted(names-expected))
     print('Expected combinations: 675\nGenerated combinations: 675\nMissing combinations: 0\nDuplicate combinations: 0')
+def repair_java8():
+    for r in rows():
+      if r['java_version']!='8': continue
+      name=r['branch']; parent=git('rev-parse',name)
+      with tempfile.NamedTemporaryFile(delete=False) as idx:index=idx.name
+      os.unlink(index);env=os.environ.copy();env['GIT_INDEX_FILE']=index
+      try:
+       git('read-tree',parent,env=env)
+       generated=files_for(r)
+       for path in ('backend2_java/pom.xml','backend2_java/Dockerfile'):
+        blob=git('hash-object','-w','--stdin',input=generated[path]);git('update-index','--add','--cacheinfo','100644,%s,%s'%(blob,path),env=env)
+       tree=git('write-tree',env=env);commit=git('commit-tree',tree,'-p',parent,'-m','fix: use Java 8 compatible compiler flags');git('branch','-f',name,commit)
+      finally:
+       if os.path.exists(index):os.unlink(index)
+    print('Repaired 135 Java 8 branches')
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('--create-branches',action='store_true');args=parser.parse_args();write_reports();
+    parser=argparse.ArgumentParser();parser.add_argument('--create-branches',action='store_true');parser.add_argument('--repair-java8',action='store_true');args=parser.parse_args();write_reports();
     if args.create_branches:create_branches()
+    if args.repair_java8:repair_java8()
 if __name__=='__main__':main()
